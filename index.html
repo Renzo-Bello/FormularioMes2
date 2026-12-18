@@ -392,7 +392,7 @@ async function enviarASheets() {
 function construirPDF() {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({unit:'mm',format:'a4'});
-  var W=210, ml=20, mr=20, cw=W-ml-mr, y=0;
+  var W=210, ml=16, mr=16, cw=W-ml-mr, y=0;
 
   // Palette
   var white  = [255,255,255];
@@ -411,7 +411,7 @@ function construirPDF() {
 
   function chk(n) {
     n=n||12;
-    if (y+n>270) { doc.addPage(); pageBg(); y=22; }
+    if (y+n>277) { doc.addPage(); pageBg(); y=16; }
   }
 
   function pageBg() {
@@ -430,27 +430,27 @@ function construirPDF() {
   doc.setFont('helvetica','normal');
   doc.setFontSize(6.5);
   doc.setTextColor.apply(doc, muted);
-  doc.text('STRENGTHLAB  ·  @RENNZOLIFTS', ml, 14);
+  doc.text('STRENGTHLAB  ·  @RENNZOLIFTS', ml, 11);
 
   // Title
   doc.setFont('helvetica','bold');
-  doc.setFontSize(22);
+  doc.setFontSize(19);
   doc.setTextColor.apply(doc, ink);
-  doc.text('Check-in · Mes 2', ml, 32);
+  doc.text('Check-in · Mes 2', ml, 22);
 
   // Subtitle + date on same baseline
   doc.setFont('helvetica','normal');
   doc.setFontSize(8.5);
   doc.setTextColor.apply(doc, muted);
-  doc.text('Evaluación del segundo mes de tu plan', ml, 40);
+  doc.text('Evaluación del segundo mes de tu plan', ml, 28);
   var fecha = new Date().toLocaleDateString('es', {day:'2-digit',month:'long',year:'numeric'});
-  doc.text(fecha, W-mr, 40, {align:'right'});
+  doc.text(fecha, W-mr, 28, {align:'right'});
 
   // Rule
   doc.setDrawColor.apply(doc, rule);
   doc.setLineWidth(0.3);
-  doc.line(ml, 46, W-mr, 46);
-  y = 56;
+  doc.line(ml, 32, W-mr, 32);
+  y = 39;
 
   // ── NOMBRE ──
   var nombre = v('nombre') || 'Sin nombre';
@@ -458,31 +458,31 @@ function construirPDF() {
   doc.setTextColor.apply(doc, muted);
   doc.text('CLIENTE', ml, y);
   y += 5;
-  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.setTextColor.apply(doc, ink);
   doc.text(nombre, ml, y);
   y += 4;
   doc.setDrawColor.apply(doc, rule); doc.setLineWidth(0.3);
   doc.line(ml, y, W-mr, y);
-  y += 12;
+  y += 5;
 
   // ── SECTION ──
-  // Título (18 mm) + el comienzo de su primera respuesta: nunca queda solo al pie de una página.
+  // Título (12 mm) + el comienzo de su primera respuesta: nunca queda solo al pie de una página.
   function sec(t, g) {
-    chk(36); y += 8;
+    chk(24); y += 5;
     var col = g ? gold : sky;
     doc.setFont('helvetica','bold'); doc.setFontSize(7);
     doc.setTextColor.apply(doc, col);
     doc.text(t.toUpperCase(), ml, y);
-    y += 3;
+    y += 2;
     doc.setDrawColor.apply(doc, col); doc.setLineWidth(0.25);
     doc.line(ml, y, W-mr, y);
-    y += 7;
+    y += 5;
   }
 
   // ── BAR METRIC ──
   function bar(label, key, mx) {
-    mx = mx || 5; chk(12);
+    mx = mx || 5; chk(8);
     var val = valores[key] || 0;
     // Label
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
@@ -499,47 +499,49 @@ function construirPDF() {
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
     doc.setTextColor.apply(doc, ink);
     doc.text(val+' / '+mx, W-mr, y, {align:'right'});
-    y += 10;
+    y += 6.5;
   }
 
   // ── KEY-VALUE ──
   function fila(label, val) {
-    chk(10);
+    chk(8);
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
     doc.setTextColor.apply(doc, muted);
     doc.text(label, ml, y);
     doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
     doc.setTextColor.apply(doc, ink);
     doc.text(val || '—', W-mr, y, {align:'right'});
-    y += 9;
+    y += 6.5;
   }
 
   // ── TEXT BLOCK ──
   function txt(label, val) {
-    if (!val) return; chk(16);
+    if (!val) return; chk(11);
     if (label) {
       doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
       doc.setTextColor.apply(doc, muted);
-      doc.text(label, ml, y); y += 5;
+      doc.text(label, ml, y); y += 4;
     }
-    var lines = doc.splitTextToSize(val, cw);
+    // Se mide con la misma letra con que se imprime, para que ninguna línea se salga de la página.
     doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    var lines = doc.splitTextToSize(val, cw);
     doc.setTextColor.apply(doc, ink2);
-    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
-    y += 4;
+    lines.forEach(function(ln) { chk(5); doc.text(ln, ml, y); y += 4.6; });
+    y += 2.5;
   }
 
   // ── GOLD TEXT ──
   function txtG(label, val) {
-    if (!val) return; chk(16);
+    if (!val) return; chk(11);
     doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
     doc.setTextColor.apply(doc, gold);
-    doc.text(label, ml, y); y += 5;
-    var lines = doc.splitTextToSize(val, cw);
+    doc.text(label, ml, y); y += 4;
+    // Se mide con la misma letra con que se imprime, para que ninguna línea se salga de la página.
     doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    var lines = doc.splitTextToSize(val, cw);
     doc.setTextColor.apply(doc, ink2);
-    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
-    y += 4;
+    lines.forEach(function(ln) { chk(5); doc.text(ln, ml, y); y += 4.6; });
+    y += 2.5;
   }
 
 
@@ -582,39 +584,16 @@ function construirPDF() {
   sec('Espacio libre');
   txt('',v('libre'));
 
-  var tp=doc.internal.getNumberOfPages();
-  for(var i=1;i<=tp;i++){
-    doc.setPage(i);
-    doc.setFillColor.apply(doc,navy2);doc.rect(0,285,W,12,'F');
-    doc.setFillColor.apply(doc,gold);doc.rect(0,285,W,1,'F');
-    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor.apply(doc,soft);
-    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición',ml,292);
-    doc.text(i+' / '+tp,W-mr,292,{align:'right'});
-  }
-
-
   // ── FOOTER ──
   var tp = doc.internal.getNumberOfPages();
   for (var i=1; i<=tp; i++) {
     doc.setPage(i);
-    doc.setFillColor(10,22,38); doc.rect(0,283,W,14,'F');
-    doc.setFillColor.apply(doc, accent); doc.rect(0,283,W,1,'F');
+    doc.setFillColor(10,22,38); doc.rect(0,285,W,12,'F');
+    doc.setFillColor.apply(doc, accent); doc.rect(0,285,W,0.8,'F');
     doc.setFont('helvetica','normal'); doc.setFontSize(7);
     doc.setTextColor.apply(doc, dim);
-    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición', ml+1, 291);
-    doc.text(i+' / '+tp, W-mr, 291, {align:'right'});
-  }
-
-  // ── FOOTER ──
-  var tp = doc.internal.getNumberOfPages();
-  for (var i=1; i<=tp; i++) {
-    doc.setPage(i);
-    doc.setDrawColor(220,224,230); doc.setLineWidth(0.3);
-    doc.line(20, 281, W-20, 281);
-    doc.setFont('helvetica','normal'); doc.setFontSize(7);
-    doc.setTextColor(150,160,175);
-    doc.text('Strengthlab · @rennzolifts', 20, 287);
-    doc.text(i+' / '+tp, W-20, 287, {align:'right'});
+    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición', ml, 292);
+    doc.text(i+' / '+tp, W-mr, 292, {align:'right'});
   }
   return doc;
 }
