@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRENGTHLAB · Check-in Mes 2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@200;300;400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#07111f;--navy-2:#0b1929;--navy-3:#0f2038;--navy-4:#132645;
+  --sky:#7eb8ff;--sky-dim:#1a3a6b;--sky-glow:rgba(126,184,255,0.10);
+  --gold:#c9a84c;--gold-dim:#3a2a08;--gold-glow:rgba(201,168,76,0.10);
+  --text:#dde5f0;--text-soft:#7a90aa;--text-muted:#3d5268;
+  --border:rgba(126,184,255,0.13);--border-strong:rgba(126,184,255,0.26);--radius:8px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;}
+#portada{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;position:relative;overflow:hidden;}
+#portada::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 50% -5%,rgba(201,168,76,0.07) 0%,transparent 60%);pointer-events:none;}
+#portada::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.2),transparent);}
+.p-inner{display:flex;flex-direction:column;align-items:center;max-width:440px;width:100%;position:relative;z-index:1;}
+.p-brand{margin-bottom:4rem;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.p-brand-name{font-size:10px;font-weight:600;letter-spacing:0.45em;color:var(--sky);text-transform:uppercase;}
+.p-brand-line{width:28px;height:1px;background:rgba(126,184,255,0.3);margin:3px 0;}
+.p-brand-handle{font-size:10px;color:var(--text-muted);letter-spacing:0.08em;}
+.p-eyebrow{font-size:9px;font-weight:500;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.25rem;}
+.p-title{font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(3rem,9vw,4.5rem);line-height:0.95;letter-spacing:-0.04em;text-align:center;margin-bottom:0.6rem;color:var(--text);}
+.p-title strong{font-weight:700;color:var(--gold);display:block;font-size:clamp(3.2rem,9.5vw,4.8rem);}
+.p-sub{font-size:13px;color:var(--text-soft);font-weight:300;text-align:center;line-height:1.75;margin-bottom:3.5rem;max-width:300px;}
+.p-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent);margin-bottom:3.5rem;}
+.p-stats{display:flex;gap:3rem;justify-content:center;margin-bottom:3.5rem;}
+.p-stat{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.p-stat-n{font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-0.04em;}
+.p-stat-l{font-size:9px;color:var(--text-muted);letter-spacing:0.14em;text-transform:uppercase;}
+.p-cta{background:var(--gold);color:var(--navy);border:none;border-radius:10px;padding:1.05rem 0;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:0.12em;text-transform:uppercase;transition:background 0.15s,transform 0.1s;width:100%;max-width:260px;font-family:'Inter',sans-serif;}
+.p-cta:hover{background:#e0bf6e;}.p-cta:active{transform:scale(0.98);}
+.p-note{margin-top:1.1rem;font-size:11px;color:var(--text-muted);text-align:center;font-weight:300;line-height:1.6;}
+#formulario{display:none;}
+.fw{max-width:640px;margin:0 auto;padding:2.5rem 1.25rem 6rem;}
+.f-top{display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;padding-bottom:1.75rem;border-bottom:1px solid var(--border);}
+.back-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.9rem;font-size:11px;color:var(--text-soft);letter-spacing:0.06em;cursor:pointer;transition:border-color 0.15s,color 0.15s;flex-shrink:0;font-family:'Inter',sans-serif;}
+.back-btn:hover{border-color:var(--sky);color:var(--sky);}
+.f-brand{font-size:9px;font-weight:600;letter-spacing:0.25em;color:var(--sky);text-transform:uppercase;margin-bottom:4px;}
+.f-title{font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:300;letter-spacing:-0.03em;color:var(--text);line-height:1.1;}
+.f-sub{font-size:12px;color:var(--text-muted);font-weight:300;margin-top:2px;}
+.sec{background:var(--navy-2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:0.85rem;position:relative;overflow:hidden;}
+.sec::after{content:'';position:absolute;top:0;left:2rem;right:2rem;height:1px;background:linear-gradient(90deg,transparent,rgba(126,184,255,0.18),transparent);}
+.sec.gold::after{background:linear-gradient(90deg,transparent,rgba(201,168,76,0.18),transparent);}
+.sec-label{font-size:8.5px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:var(--sky);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;opacity:0.9;}
+.sec-label.g{color:var(--gold);}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.sec-label.g::after{background:rgba(201,168,76,0.2);}
+.field{margin-bottom:1.35rem;}.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:13px;font-weight:400;color:var(--text);margin-bottom:0.55rem;line-height:1.55;}
+.fnum{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid rgba(126,184,255,0.3);color:var(--sky);border-radius:50%;font-size:8.5px;font-weight:600;margin-right:7px;flex-shrink:0;vertical-align:middle;}
+.fnum.g{border-color:rgba(201,168,76,0.3);color:var(--gold);}
+input[type="text"],input[type="number"],textarea{width:100%;padding:0.7rem 1rem;border:1px solid var(--border);border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:14px;font-weight:300;color:var(--text);background:var(--navy-3);transition:border-color 0.15s,background 0.15s;outline:none;}
+input:focus,textarea:focus{border-color:rgba(126,184,255,0.5);background:var(--navy-4);}
+input::placeholder,textarea::placeholder{color:var(--text-muted);font-weight:300;}
+textarea{resize:vertical;min-height:88px;line-height:1.65;}
+.scale-row{display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:5px;}
+.scale-btn{width:42px;height:42px;border:1px solid var(--border);border-radius:8px;background:transparent;font-size:13px;cursor:pointer;color:var(--text-soft);transition:all 0.15s;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;}
+.scale-btn:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-glow);}
+.scale-btn.active{background:var(--sky);color:var(--navy);border-color:var(--sky);font-weight:600;}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);}
+.sel-list{display:flex;flex-direction:column;gap:0.4rem;}
+.sel-item{display:flex;align-items:center;gap:0.85rem;padding:0.7rem 1rem;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:border-color 0.15s,background 0.15s;font-size:13px;color:var(--text-soft);font-weight:300;background:transparent;font-family:'Inter',sans-serif;text-align:left;width:100%;}
+.sel-item:hover{border-color:var(--sky);background:var(--sky-glow);color:var(--text);}
+.sel-item.active{border-color:rgba(126,184,255,0.5);background:var(--sky-glow);color:var(--text);}
+.sel-dot{width:6px;height:6px;border-radius:50%;border:1px solid currentColor;flex-shrink:0;}
+.sel-item.active .sel-dot{background:var(--sky);border-color:var(--sky);}
+.radio-group{display:flex;flex-direction:column;gap:0.4rem;}
+.radio-item{display:flex;align-items:center;gap:0.85rem;padding:0.7rem 1rem;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:border-color 0.15s,background 0.15s;font-size:13px;color:var(--text-soft);font-weight:300;}
+.radio-item:hover{border-color:var(--sky);background:var(--sky-glow);color:var(--text);}
+.radio-item input[type="radio"]{width:14px;height:14px;accent-color:var(--sky);flex-shrink:0;padding:0;}
+.submit-area{margin-top:2.5rem;display:flex;flex-direction:column;align-items:center;gap:0.85rem;}
+.btn-submit{background:var(--sky);color:var(--navy);border:none;border-radius:10px;padding:1.05rem 2.5rem;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:background 0.15s,transform 0.1s;width:100%;max-width:320px;font-family:'Inter',sans-serif;}
+.btn-submit:hover{background:#a8d4ff;}.btn-submit:active{transform:scale(0.98);}
+.btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
+.submit-note{font-size:11px;color:var(--text-muted);text-align:center;font-weight:300;}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy-4);border:1px solid var(--border-strong);color:var(--text);padding:0.75rem 1.5rem;border-radius:10px;font-size:13px;font-weight:500;opacity:0;transition:all 0.3s;pointer-events:none;z-index:100;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(max-width:600px){.p-stats{gap:2rem;}}
+</style>
+</head>
+<body>
+<div id="portada">
+  <div class="p-inner">
+    <div class="p-brand">
+      <span class="p-brand-name">Strengthlab</span>
+      <div class="p-brand-line"></div>
+      <span class="p-brand-handle">@rennzolifts</span>
+    </div>
+    <p class="p-eyebrow">Check-in mensual</p>
+    <h1 class="p-title">Segundo<strong>mes</strong></h1>
+    <p class="p-sub">Ya llevas dos meses. Cuéntame qué cambió, qué te está costando y qué ajustamos para cerrar bien el trimestre.</p>
+    <div class="p-divider"></div>
+    <div class="p-stats">
+      <div class="p-stat"><span class="p-stat-n">20</span><span class="p-stat-l">Preguntas</span></div>
+      <div class="p-stat"><span class="p-stat-n">02</span><span class="p-stat-l">Mes</span></div>
+    </div>
+    <button class="p-cta" onclick="mostrarForm()">Comenzar →</button>
+    <p class="p-note">Al finalizar se genera un PDF<br>para que envíes por WhatsApp</p>
+  </div>
+</div>
+
+<div id="formulario">
+  <div class="fw">
+    <div class="f-top">
+      <button class="back-btn" onclick="volver()">← Volver</button>
+      <div>
+        <p class="f-brand">Strengthlab</p>
+        <h2 class="f-title">Check-in — Mes 2</h2>
+        <p class="f-sub">Evaluación del segundo mes de tu plan</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Sobre ti</p>
+      <div class="field">
+        <label>Nombre completo</label>
+        <input type="text" id="nombre" placeholder="Tu nombre">
+      </div>
+      <div class="field">
+        <label for="ocupacion-ini">¿A qué te dedicabas cuando entraste al programa?</label>
+        <input type="text" id="ocupacion-ini" placeholder="Rol, cargo, profesión o actividad">
+      </div>
+      <div class="field">
+        <label for="ocupacion-act">¿A qué te dedicas actualmente?</label>
+        <input type="text" id="ocupacion-act" placeholder="Rol, cargo, profesión o actividad">
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Los cambios de este mes</p>
+      <div class="field">
+        <label for="cambios-hechos"><span class="fnum">1</span>¿Qué cambios hiciste este mes en tu rutina, tu alimentación o tus hábitos?</label>
+        <textarea id="cambios-hechos" placeholder="Entrenar a otra hora, cocinar más en casa, dormir más temprano, caminar más..."></textarea>
+      </div>
+      <div class="field">
+        <label><span class="fnum">2</span>¿Cuánto cambio notas en tu cuerpo y tu rendimiento desde que empezaste?</label>
+        <div class="scale-row" id="scale-cambio"></div>
+        <div class="scale-labels"><span>Aún no noto cambios</span><span>Noto mucho cambio</span></div>
+      </div>
+      <div class="field">
+        <label for="cambios-notados"><span class="fnum">3</span>¿Qué cambios has notado en ti?</label>
+        <textarea id="cambios-notados" placeholder="Más fuerza, más energía, la ropa te queda distinto, duermes mejor, te sientes con más confianza..."></textarea>
+      </div>
+      <div class="field">
+        <label for="cambio-dificil"><span class="fnum">4</span>¿Qué cambio te ha costado más mantener y por qué?</label>
+        <textarea id="cambio-dificil" placeholder="Algo que empezaste bien pero se te fue soltando con los días..."></textarea>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Entrenamiento y alimentación</p>
+      <div class="field">
+        <label><span class="fnum">5</span>¿Cuántas veces por semana entrenaste en promedio?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Ninguna o casi ninguna" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>Ninguna o casi ninguna</button>
+          <button class="sel-item" data-val="1–2 veces" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>1–2 veces</button>
+          <button class="sel-item" data-val="3–4 veces" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>3–4 veces</button>
+          <button class="sel-item" data-val="Cumplí cada entrenamiento" onclick="selectItem(this,'freq')"><span class="sel-dot"></span>Cumplí cada entrenamiento</button>
+        </div>
+      </div>
+      <div class="field">
+        <label><span class="fnum">6</span>¿Cómo sentiste la exigencia de los entrenamientos este mes?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Muy fácil, quiero más desafío" onclick="selectItem(this,'exigencia')"><span class="sel-dot"></span>Muy fácil, quiero más desafío</button>
+          <button class="sel-item" data-val="Adecuada para mí" onclick="selectItem(this,'exigencia')"><span class="sel-dot"></span>Adecuada para mí</button>
+          <button class="sel-item" data-val="Exigente pero manejable" onclick="selectItem(this,'exigencia')"><span class="sel-dot"></span>Exigente pero manejable</button>
+          <button class="sel-item" data-val="Demasiado exigente" onclick="selectItem(this,'exigencia')"><span class="sel-dot"></span>Demasiado exigente</button>
+        </div>
+      </div>
+      <div class="field">
+        <label><span class="fnum">7</span>¿Qué tan bien pudiste seguir el plan alimentario?</label>
+        <div class="scale-row" id="scale-nutri"></div>
+        <div class="scale-labels"><span>Casi nada</span><span>Muy consistente</span></div>
+      </div>
+      <div class="field">
+        <label for="complicacion"><span class="fnum">8</span>¿Qué situaciones o alimentos se te complicaron más este mes?</label>
+        <textarea id="complicacion" placeholder="Fines de semana, salidas, ansiedad, falta de tiempo..."></textarea>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Tu trabajo y tu cuerpo</p>
+      <div class="field">
+        <label><span class="fnum">9</span>¿Cómo es tu jornada de trabajo o estudio?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Paso la mayor parte del día sentado/a" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Paso la mayor parte del día sentado/a</button>
+          <button class="sel-item" data-val="Paso mucho tiempo de pie o caminando" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Paso mucho tiempo de pie o caminando</button>
+          <button class="sel-item" data-val="Mi trabajo es físicamente exigente" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Mi trabajo es físicamente exigente</button>
+          <button class="sel-item" data-val="Tengo turnos u horarios que cambian" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>Tengo turnos u horarios que cambian</button>
+          <button class="sel-item" data-val="No trabajo ni estudio por ahora" onclick="selectItem(this,'jornada')"><span class="sel-dot"></span>No trabajo ni estudio por ahora</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="trabajo-cambios"><span class="fnum">10</span>¿Cambió algo en tu trabajo o tu rutina este mes que haya afectado el plan?</label>
+        <textarea id="trabajo-cambios" placeholder="Más carga laboral, cambio de turno, viajes, vacaciones, exámenes..."></textarea>
+      </div>
+      <div class="field">
+        <label><span class="fnum">11</span>¿Cuánto afecta tu trabajo a tu energía para entrenar y comer bien?</label>
+        <div class="scale-row" id="scale-trabajo"></div>
+        <div class="scale-labels"><span>Nada</span><span>Mucho</span></div>
+      </div>
+      <div class="field">
+        <label><span class="fnum">12</span>¿Tienes algún dolor o molestia física en este momento?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="No, ninguno" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>No, ninguno</button>
+          <button class="sel-item" data-val="Sí, leve, no me limita" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, leve, no me limita</button>
+          <button class="sel-item" data-val="Sí, me limita en algunos ejercicios" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, me limita en algunos ejercicios</button>
+          <button class="sel-item" data-val="Sí, me limita también en el día a día" onclick="selectItem(this,'dolor')"><span class="sel-dot"></span>Sí, me limita también en el día a día</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dolor-detalle"><span class="fnum">13</span>Si tienes dolor o molestia, ¿dónde lo sientes, cuándo aparece y cómo ha cambiado desde el mes pasado?</label>
+        <textarea id="dolor-detalle" placeholder="Espalda baja después de estar sentado/a, rodilla al bajar escaleras, hombro al levantar peso..."></textarea>
+      </div>
+      <div class="field">
+        <label for="mejorar"><span class="fnum">14</span>¿Qué es lo que más te cuesta hoy y más te gustaría mejorar?</label>
+        <textarea id="mejorar" placeholder="Puede ser físico (postura, movilidad, una lesión), de hábitos (dormir, comer ordenado) o de cómo te sientes..."></textarea>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Motivación y acompañamiento</p>
+      <div class="field">
+        <label><span class="fnum">15</span>¿Cómo está tu motivación comparada con el primer mes?</label>
+        <div class="sel-list">
+          <button class="sel-item" data-val="Más alta que al inicio" onclick="selectItem(this,'motivacion')"><span class="sel-dot"></span>Más alta que al inicio</button>
+          <button class="sel-item" data-val="Igual que al inicio" onclick="selectItem(this,'motivacion')"><span class="sel-dot"></span>Igual que al inicio</button>
+          <button class="sel-item" data-val="Un poco más baja" onclick="selectItem(this,'motivacion')"><span class="sel-dot"></span>Un poco más baja</button>
+          <button class="sel-item" data-val="Mucho más baja" onclick="selectItem(this,'motivacion')"><span class="sel-dot"></span>Mucho más baja</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="motivacion-ayuda"><span class="fnum">16</span>¿Qué te ayudaría a mantener o recuperar la motivación?</label>
+        <textarea id="motivacion-ayuda" placeholder="Metas más cortas, más contacto conmigo, variar los entrenamientos, ver tu progreso con fotos o medidas..."></textarea>
+      </div>
+      <div class="field">
+        <label><span class="fnum">17</span>¿Cómo calificarías el acompañamiento y la comunicación conmigo este mes?</label>
+        <div class="scale-row" id="scale-acomp"></div>
+        <div class="scale-labels"><span>Muy mejorable</span><span>Excelente</span></div>
+      </div>
+      <div class="field">
+        <label for="ajustes"><span class="fnum">18</span>¿Hay algo que necesites que cambiemos o ajustemos en el plan?</label>
+        <textarea id="ajustes" placeholder="En el entrenamiento, la alimentación, los horarios o la forma en que hablamos..."></textarea>
+      </div>
+    </div>
+
+    <div class="sec gold">
+      <p class="sec-label g">Mirando al mes 3</p>
+      <div class="field">
+        <label for="objetivo-mes3"><span class="fnum g">19</span>¿Qué te gustaría haber logrado al terminar el mes 3?</label>
+        <textarea id="objetivo-mes3" placeholder="Algo concreto: una marca en un ejercicio, un hábito instalado, cómo quieres verte o sentirte..."></textarea>
+      </div>
+      <div class="field">
+        <label for="necesita"><span class="fnum g">20</span>¿Qué necesitas de mí para lograrlo?</label>
+        <textarea id="necesita" placeholder="Más seguimiento, ajustes en el plan, recetas, recordatorios, resolver dudas..."></textarea>
+      </div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-label">Espacio libre</p>
+      <div class="field">
+        <label for="libre">¿Algo más que quieras contarme o pedirme?</label>
+        <textarea id="libre" placeholder="Este es tu espacio. Sin filtros." style="min-height:100px"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" id="btn-generar" onclick="generarYCompartir()">Generar reporte PDF</button>
+      <p class="submit-note" id="submit-note">Se genera el PDF y aparece la opción de compartirlo</p>
+      <p class="submit-note" id="envio-estado" role="status" aria-live="polite" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Reporte generado</div>
+
+<script>
+// URL de la aplicación web de Google Apps Script (ver apps-script/Codigo.gs).
+// Si queda vacía, el formulario solo genera el PDF y no envía nada.
+var URL_SHEETS = 'https://script.google.com/macros/s/AKfycbzlnp8rjOKzmJZ6iDST6ILMXAn4_bwm0rUK2c9a8nertENX3LyW1DAkL-tXYWLqnK24Jw/exec';
+var valores = {};
+var selecciones = {};
+// Identifica este envío: si la persona genera el PDF otra vez, se actualiza su misma fila.
+var envioId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+var escalas = {
+  'scale-cambio':   {max:5, key:'cambio'},
+  'scale-nutri':    {max:5, key:'nutri'},
+  'scale-trabajo':  {max:5, key:'trabajo_impacto'},
+  'scale-acomp':    {max:5, key:'acomp'},
+};
+
+function buildScales() {
+  Object.keys(escalas).forEach(function(id) {
+    var cfg = escalas[id];
+    var w = document.getElementById(id);
+    if (!w) return;
+    w.innerHTML = '';
+    for (var i = 1; i <= cfg.max; i++) {
+      (function(num) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'scale-btn'; b.textContent = num; b.dataset.val = num;
+        b.onclick = function() {
+          valores[cfg.key] = num;
+          w.querySelectorAll('.scale-btn').forEach(function(x){ x.classList.toggle('active', parseInt(x.dataset.val)===num); });
+        };
+        w.appendChild(b);
+      })(i);
+    }
+  });
+}
+
+function selectItem(el, group) {
+  selecciones[group] = el.dataset.val;
+  el.closest('.sel-list').querySelectorAll('.sel-item').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+function mostrarForm() {
+  document.getElementById('portada').style.display = 'none';
+  document.getElementById('formulario').style.display = 'block';
+  buildScales(); window.scrollTo(0,0);
+}
+function volver() {
+  document.getElementById('formulario').style.display = 'none';
+  document.getElementById('portada').style.display = 'flex';
+  window.scrollTo(0,0);
+}
+function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function recolectarRespuestas() {
+  return {
+    id: envioId,
+    nombre: v('nombre'),
+    ocupacion_ini: v('ocupacion-ini'),
+    ocupacion_act: v('ocupacion-act'),
+    cambios_hechos: v('cambios-hechos'),
+    cambio: valores.cambio || '',
+    cambios_notados: v('cambios-notados'),
+    cambio_dificil: v('cambio-dificil'),
+    freq: selecciones.freq || '',
+    exigencia: selecciones.exigencia || '',
+    nutri: valores.nutri || '',
+    complicacion: v('complicacion'),
+    jornada: selecciones.jornada || '',
+    trabajo_cambios: v('trabajo-cambios'),
+    trabajo_impacto: valores.trabajo_impacto || '',
+    dolor: selecciones.dolor || '',
+    dolor_detalle: v('dolor-detalle'),
+    mejorar: v('mejorar'),
+    motivacion: selecciones.motivacion || '',
+    motivacion_ayuda: v('motivacion-ayuda'),
+    acomp: valores.acomp || '',
+    ajustes: v('ajustes'),
+    objetivo_mes3: v('objetivo-mes3'),
+    necesita: v('necesita'),
+    libre: v('libre')
+  };
+}
+
+// Envía las respuestas a la planilla. No espera: el PDF se comparte en paralelo.
+async function enviarASheets() {
+  if (!URL_SHEETS) return;
+  var datos = recolectarRespuestas();
+  var hayRespuestas = Object.keys(datos).some(function(k) { return k !== 'id' && datos[k] !== ''; });
+  if (!hayRespuestas) return;
+  var estado = document.getElementById('envio-estado'), cuerpo = JSON.stringify(datos), r, j = null;
+  function mostrar(t) { estado.hidden = false; estado.textContent = t; }
+  mostrar('Enviando tus respuestas…');
+  try {
+    r = await fetch(URL_SHEETS, {method: 'POST', body: cuerpo});
+  } catch (e) {
+    try {
+      await fetch(URL_SHEETS, {method: 'POST', mode: 'no-cors', body: cuerpo});
+      mostrar('Tus respuestas fueron enviadas.');
+    } catch (e2) {
+      mostrar('No se pudieron enviar tus respuestas en línea. Envíame el PDF por WhatsApp.');
+    }
+    return;
+  }
+  try { j = await r.json(); } catch (e) {}
+  mostrar(j && j.ok ? 'Tus respuestas también me llegaron directamente.' : 'No se pudieron enviar tus respuestas en línea. Envíame el PDF por WhatsApp.');
+}
+
+function construirPDF() {
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({unit:'mm',format:'a4'});
+  var W=210, ml=20, mr=20, cw=W-ml-mr, y=0;
+
+  // Palette
+  var white  = [255,255,255];
+  var ink    = [18,24,32];
+  var ink2   = [38,48,60];
+  var soft   = [90,108,128];
+  var muted  = [120,134,150];
+  var dim    = [160,172,188];
+  var faint  = [220,224,230];
+  var rule   = [230,233,238];
+  var navy2  = [240,243,248];
+  var text_dim=[80,95,112];
+  var sky    = [126,184,255];
+  var gold   = [180,140,60];
+  var accent = gold;
+
+  function chk(n) {
+    n=n||12;
+    if (y+n>270) { doc.addPage(); pageBg(); y=22; }
+  }
+
+  function pageBg() {
+    doc.setFillColor.apply(doc, white);
+    doc.rect(0,0,W,297,'F');
+  }
+
+  // ── PAGE 1 ──
+  pageBg();
+
+  // Top accent stripe
+  doc.setFillColor.apply(doc, accent);
+  doc.rect(0, 0, W, 1, 'F');
+
+  // Brand
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('STRENGTHLAB  ·  @RENNZOLIFTS', ml, 14);
+
+  // Title
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(22);
+  doc.setTextColor.apply(doc, ink);
+  doc.text('Check-in · Mes 2', ml, 32);
+
+  // Subtitle + date on same baseline
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('Evaluación del segundo mes de tu plan', ml, 40);
+  var fecha = new Date().toLocaleDateString('es', {day:'2-digit',month:'long',year:'numeric'});
+  doc.text(fecha, W-mr, 40, {align:'right'});
+
+  // Rule
+  doc.setDrawColor.apply(doc, rule);
+  doc.setLineWidth(0.3);
+  doc.line(ml, 46, W-mr, 46);
+  y = 56;
+
+  // ── NOMBRE ──
+  var nombre = v('nombre') || 'Sin nombre';
+  doc.setFont('helvetica','normal'); doc.setFontSize(7);
+  doc.setTextColor.apply(doc, muted);
+  doc.text('CLIENTE', ml, y);
+  y += 5;
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.setTextColor.apply(doc, ink);
+  doc.text(nombre, ml, y);
+  y += 4;
+  doc.setDrawColor.apply(doc, rule); doc.setLineWidth(0.3);
+  doc.line(ml, y, W-mr, y);
+  y += 12;
+
+  // ── SECTION ──
+  // Título (18 mm) + el comienzo de su primera respuesta: nunca queda solo al pie de una página.
+  function sec(t, g) {
+    chk(36); y += 8;
+    var col = g ? gold : sky;
+    doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.setTextColor.apply(doc, col);
+    doc.text(t.toUpperCase(), ml, y);
+    y += 3;
+    doc.setDrawColor.apply(doc, col); doc.setLineWidth(0.25);
+    doc.line(ml, y, W-mr, y);
+    y += 7;
+  }
+
+  // ── BAR METRIC ──
+  function bar(label, key, mx) {
+    mx = mx || 5; chk(12);
+    var val = valores[key] || 0;
+    // Label
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, ink2);
+    doc.text(label, ml, y);
+    // Dots track
+    var bx = ml+95, bw = 48;
+    for (var d=0; d<mx; d++) {
+      var filled = d < val;
+      doc.setFillColor.apply(doc, filled ? accent : faint);
+      doc.ellipse(bx + d*(bw/mx) + 2, y-1.5, 1.8, 1.8, 'F');
+    }
+    // Value text
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.setTextColor.apply(doc, ink);
+    doc.text(val+' / '+mx, W-mr, y, {align:'right'});
+    y += 10;
+  }
+
+  // ── KEY-VALUE ──
+  function fila(label, val) {
+    chk(10);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, muted);
+    doc.text(label, ml, y);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
+    doc.setTextColor.apply(doc, ink);
+    doc.text(val || '—', W-mr, y, {align:'right'});
+    y += 9;
+  }
+
+  // ── TEXT BLOCK ──
+  function txt(label, val) {
+    if (!val) return; chk(16);
+    if (label) {
+      doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+      doc.setTextColor.apply(doc, muted);
+      doc.text(label, ml, y); y += 5;
+    }
+    var lines = doc.splitTextToSize(val, cw);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.setTextColor.apply(doc, ink2);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
+    y += 4;
+  }
+
+  // ── GOLD TEXT ──
+  function txtG(label, val) {
+    if (!val) return; chk(16);
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.setTextColor.apply(doc, gold);
+    doc.text(label, ml, y); y += 5;
+    var lines = doc.splitTextToSize(val, cw);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.setTextColor.apply(doc, ink2);
+    lines.forEach(function(ln) { chk(6); doc.text(ln, ml, y); y += 5.5; });
+    y += 4;
+  }
+
+
+  if (v('ocupacion-ini') || v('ocupacion-act')) {
+    sec('Sobre ti');
+    txt('A qué te dedicabas al entrar al programa',v('ocupacion-ini'));
+    txt('A qué te dedicas actualmente',v('ocupacion-act'));
+  }
+
+  sec('Los cambios de este mes');
+  txt('Cambios que hizo este mes',v('cambios-hechos'));
+  bar('Cambio que nota desde el inicio','cambio');
+  txt('Cambios que ha notado',v('cambios-notados'));
+  txt('Cambio que más le ha costado mantener',v('cambio-dificil'));
+
+  sec('Entrenamiento y alimentación');
+  fila('Frecuencia semanal',selecciones['freq']||'—');
+  fila('Exigencia de los entrenamientos',selecciones['exigencia']||'—');
+  bar('Adherencia al plan alimentario','nutri');
+  txt('Situaciones o alimentos complicados',v('complicacion'));
+
+  sec('Tu trabajo y tu cuerpo');
+  fila('Jornada de trabajo o estudio',selecciones['jornada']||'—');
+  txt('Cambios en su trabajo o rutina',v('trabajo-cambios'));
+  bar('Cuánto afecta el trabajo a su energía','trabajo_impacto');
+  fila('Dolor o molestia física',selecciones['dolor']||'—');
+  txt('Dónde le duele y cuándo aparece',v('dolor-detalle'));
+  txt('Lo que más le cuesta y quiere mejorar',v('mejorar'));
+
+  sec('Motivación y acompañamiento');
+  fila('Motivación comparada con el mes 1',selecciones['motivacion']||'—');
+  txt('Qué le ayudaría con la motivación',v('motivacion-ayuda'));
+  bar('Calificación del acompañamiento','acomp');
+  txt('Ajustes que necesita en el plan',v('ajustes'));
+
+  sec('Mirando al mes 3',true);
+  txt('Qué quiere lograr al terminar el mes 3',v('objetivo-mes3'));
+  txt('Qué necesita para lograrlo',v('necesita'));
+
+  sec('Espacio libre');
+  txt('',v('libre'));
+
+  var tp=doc.internal.getNumberOfPages();
+  for(var i=1;i<=tp;i++){
+    doc.setPage(i);
+    doc.setFillColor.apply(doc,navy2);doc.rect(0,285,W,12,'F');
+    doc.setFillColor.apply(doc,gold);doc.rect(0,285,W,1,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor.apply(doc,soft);
+    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición',ml,292);
+    doc.text(i+' / '+tp,W-mr,292,{align:'right'});
+  }
+
+
+  // ── FOOTER ──
+  var tp = doc.internal.getNumberOfPages();
+  for (var i=1; i<=tp; i++) {
+    doc.setPage(i);
+    doc.setFillColor(10,22,38); doc.rect(0,283,W,14,'F');
+    doc.setFillColor.apply(doc, accent); doc.rect(0,283,W,1,'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
+    doc.setTextColor.apply(doc, dim);
+    doc.text('STRENGTHLAB · @rennzolifts · Entrenamiento + Nutrición', ml+1, 291);
+    doc.text(i+' / '+tp, W-mr, 291, {align:'right'});
+  }
+
+  // ── FOOTER ──
+  var tp = doc.internal.getNumberOfPages();
+  for (var i=1; i<=tp; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(220,224,230); doc.setLineWidth(0.3);
+    doc.line(20, 281, W-20, 281);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
+    doc.setTextColor(150,160,175);
+    doc.text('Strengthlab · @rennzolifts', 20, 287);
+    doc.text(i+' / '+tp, W-20, 287, {align:'right'});
+  }
+  return doc;
+}
+
+async function generarYCompartir() {
+  var btn=document.getElementById('btn-generar');
+  btn.textContent='Generando...';btn.disabled=true;
+  var nombre=v('nombre')||'reporte';
+  var slug=nombre.toLowerCase().split(' ').join('-');
+  var fileName='strengthlab-mes2-'+slug+'.pdf';
+  var doc=construirPDF();
+  var blob=doc.output('blob');
+  enviarASheets();
+  var file=new File([blob],fileName,{type:'application/pdf'});
+  try {
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Mi check-in Mes 2 — Strengthlab'});
+    } else {
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=fileName;a.click();
+      URL.revokeObjectURL(url);
+      var t=document.getElementById('toast');t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);
+      document.getElementById('submit-note').textContent='PDF descargado — adjúntalo en WhatsApp';
+    }
+  } catch(e){
+    if(e.name!=='AbortError'){
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=fileName;a.click();
+      URL.revokeObjectURL(url);
+    }
+  }
+  btn.textContent='Generar reporte PDF';btn.disabled=false;
+}
+if (URL_SHEETS) document.getElementById('submit-note').textContent = 'Se genera el PDF y aparece la opción de compartirlo. Tus respuestas también me llegan directamente.';
+</script>
+</body>
+</html>
